@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>车牌识别系统</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <style>
+        :root {
+            --primary-color: #1565c0;
+            --primary-light: #42a5f5;
+            --primary-dark: #1976d2;
+            --accent-color: #d32f2f;
+            --background-light: #e3f2fd;
+            --background-dark: #bbdefb;
+            --surface-color: #ffffff;
+            --text-primary: #1565c0;
+            --text-secondary: #666666;
+            --text-light: #999999;
+            --error-color: #f44336;
+            --error-light: #ffebee;
+            --success-color: #4caf50;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, var(--background-light) 0%, var(--background-dark) 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            font-size: clamp(24px, 4vw, 32px);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .upload-section {
+            background: var(--surface-color);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 30px;
+            contain: content;
+        }
+
+        .upload-area {
+            border: 3px dashed #90caf9;
+            border-radius: var(--border-radius);
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background: #f5f9ff;
+            will-change: border-color, background-color;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary-light);
+            background: var(--background-light);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--primary-dark);
+            background: #bbdefb;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: var(--primary-light);
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: var(--text-secondary);
+            font-size: 16px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 20px;
+            width: 100%;
+            will-change: transform, box-shadow;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(66, 165, 245, 0.4);
+        }
+
+        .btn:disabled {
+            background: #bdbdbd;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .preview-section {
+            background: var(--surface-color);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: var(--box-shadow);
+            margin-bottom: 30px;
+            display: none;
+            contain: content;
+        }
+
+        .preview-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .preview-title {
+            color: var(--primary-color);
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .preview-container {
+            text-align: center;
+        }
+
+        #previewImage {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-section {
+            background: var(--surface-color);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: var(--box-shadow);
+            display: none;
+            contain: content;
+        }
+
+        .result-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .result-title {
+            color: var(--primary-color);
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .result-item {
+            background: #f5f9ff;
+            border-left: 4px solid var(--primary-light);
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            contain: content;
+        }
+
+        .result-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .result-value {
+            color: var(--text-primary);
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .result-value.plate-no {
+            color: var(--accent-color);
+            font-size: 32px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-light);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .message {
+            padding: 15px 20px;
+            border-radius: 4px;
+            margin-top: 20px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .message.active {
+            display: block;
+        }
+
+        .error-message {
+            background: var(--error-light);
+            border-left: 4px solid var(--error-color);
+            color: #c62828;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .main-content {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+        }
+
+        .left-panel {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .right-panel {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .plate-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .plate-item {
+            cursor: pointer;
+            transition: var(--transition);
+            will-change: transform, background-color;
+        }
+
+        .plate-item:hover {
+            background: var(--background-light);
+            transform: translateX(5px);
+        }
+
+        .plate-item.active {
+            background: var(--background-light);
+            border-left: 4px solid var(--primary-dark);
+        }
+
+        .plate-detail {
+            background: #f5f9ff;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-top: 20px;
+            contain: content;
+        }
+
+        .coordinate-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .coordinate-item {
+            background: var(--surface-color);
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .coordinate-item .label {
+            color: var(--text-light);
+            margin-bottom: 3px;
+        }
+
+        .coordinate-item .value {
+            color: var(--text-primary);
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .performance-info {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: var(--surface-color);
+            border-radius: var(--border-radius);
+            padding: 10px;
+            box-shadow: var(--box-shadow);
+            font-size: 12px;
+            color: var(--text-secondary);
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <div class="performance-info" id="performanceInfo"></div>
+    <div class="container">
+        <h1>🚗 车牌识别系统</h1>
+
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="upload-section">
+                    <div class="upload-area" id="uploadArea" role="button" tabindex="0" aria-label="上传图片">
+                        <div class="upload-icon">📷</div>
+                        <div class="upload-text">
+                            点击或拖拽上传车牌图片<br>
+                            <small>支持 JPG、PNG 格式，最大 5MB</small>
+                        </div>
+                    </div>
+                    <input type="file" id="fileInput" accept="image/jpeg,image/png">
+                    <button class="btn" id="recognizeBtn" disabled>开始识别</button>
+                </div>
+
+                <div class="preview-section" id="previewSection">
+                    <h2 class="preview-title">图片预览</h2>
+                    <div class="preview-container">
+                        <img id="previewImage" src="" alt="预览图片">
+                    </div>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <div style="color: var(--text-secondary);">正在识别中，请稍候...</div>
+                </div>
+
+                <div class="error-message message" id="errorMessage"></div>
+            </div>
+
+            <div class="right-panel">
+                <div class="result-section" id="resultSection">
+                    <h2 class="result-title">识别结果</h2>
+                    <div id="plateList" class="plate-list"></div>
+                    <div id="plateDetail" class="plate-detail" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        performance.mark('page-start');
+        
+        const { createApp } = Vue;
+        
+        const API_BASE_URL = window.location.origin.replace(/\/$/, '');
+        const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+        
+        const colorMap = Object.freeze({
+            'BLUE': '蓝色',
+            'GREEN': '绿色',
+            'YELLOW': '黄色',
+            'WHITE': '白色',
+            'BLACK': '黑色'
+        });
+        
+        const layoutMap = Object.freeze({
+            'SINGLE': '单排',
+            'DOUBLE': '双排'
+        });
+
+        createApp({
+            data() {
+                return {
+                    selectedFile: null,
+                    imageBase64: null,
+                    plateData: [],
+                    selectedPlateIndex: 0,
+                    isLoading: false,
+                    errorMessage: '',
+                    showPreview: false,
+                    showResult: false
+                };
+            },
+            mounted() {
+                this.setupEventListeners();
+                
+                window.addEventListener('resize', this.debounce(this.handleResize, 250));
+                
+                performance.mark('vue-mounted');
+                performance.measure('vue-mount-time', 'page-start', 'vue-mounted');
+                const measure = performance.getEntriesByName('vue-mount-time')[0];
+                const jsSize = new Blob([document.querySelector('script').textContent]).size / 1024;
+                
+                document.getElementById('performanceInfo').innerHTML = `
+                    <div>加载时间: ${measure.duration.toFixed(2)}ms</div>
+                    <div>JS 大小: ${jsSize.toFixed(2)}KB</div>
+                `;
+            },
+            beforeUnmount() {
+                this.cleanupEventListeners();
+                window.removeEventListener('resize', this.handleResize);
+            },
+            methods: {
+                setupEventListeners() {
+                    const uploadArea = document.getElementById('uploadArea');
+                    const fileInput = document.getElementById('fileInput');
+                    const recognizeBtn = document.getElementById('recognizeBtn');
+                    
+                    uploadArea.addEventListener('click', () => fileInput.click());
+                    uploadArea.addEventListener('dragover', (e) => {
+                        e.preventDefault();
+                        uploadArea.classList.add('dragover');
+                    });
+                    uploadArea.addEventListener('dragleave', () => {
+                        uploadArea.classList.remove('dragover');
+                    });
+                    uploadArea.addEventListener('drop', (e) => {
+                        e.preventDefault();
+                        uploadArea.classList.remove('dragover');
+                        const files = e.dataTransfer.files;
+                        if (files.length > 0) {
+                            this.handleFile(files[0]);
+                        }
+                    });
+                    uploadArea.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            fileInput.click();
+                        }
+                    });
+                    
+                    fileInput.addEventListener('change', (e) => {
+                        if (e.target.files.length > 0) {
+                            this.handleFile(e.target.files[0]);
+                        }
+                    });
+                    
+                    recognizeBtn.addEventListener('click', () => this.recognize());
+                },
+                cleanupEventListeners() {
+                    const uploadArea = document.getElementById('uploadArea');
+                    const fileInput = document.getElementById('fileInput');
+                    const recognizeBtn = document.getElementById('recognizeBtn');
+                    
+                    uploadArea.removeEventListener('click', () => {});
+                    uploadArea.removeEventListener('dragover', () => {});
+                    uploadArea.removeEventListener('dragleave', () => {});
+                    uploadArea.removeEventListener('drop', () => {});
+                    uploadArea.removeEventListener('keydown', () => {});
+                    fileInput.removeEventListener('change', () => {});
+                    recognizeBtn.removeEventListener('click', () => {});
+                },
+                async handleFile(file) {
+                    if (!/^image\/(jpeg|png)$/i.test(file.type)) {
+                        this.showError('请上传 JPG 或 PNG 格式的图片');
+                        return;
+                    }
+                    
+                    if (file.size > MAX_FILE_SIZE) {
+                        this.showError('文件大小不能超过 5MB');
+                        return;
+                    }
+
+                    this.selectedFile = file;
+                    this.clearMessages();
+                    
+                    try {
+                        const reader = new FileReader();
+                        reader.onload = (e) => {
+                            this.imageBase64 = e.target.result.split(',')[1];
+                            document.getElementById('previewImage').src = e.target.result;
+                            this.showPreview = true;
+                            document.getElementById('recognizeBtn').disabled = false;
+                            this.showResult = false;
+                        };
+                        reader.onerror = () => {
+                            this.showError('文件读取失败，请重试');
+                        };
+                        reader.readAsDataURL(file);
+                    } catch (error) {
+                        console.error('文件处理失败:', error);
+                        this.showError('文件处理失败，请重试');
+                    }
+                },
+                async recognize() {
+                    if (!this.imageBase64) {
+                        this.showError('请先上传车牌图片');
+                        return;
+                    }
+
+                    this.isLoading = true;
+                    this.clearMessages();
+                    this.showResult = false;
+
+                    try {
+                        const response = await fetch(`${API_BASE_URL}/visual/plate/recognition`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                image: this.imageBase64,
+                                limit: 5
+                            }),
+                            signal: AbortSignal.timeout(30000) // 30秒超时
+                        });
+
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+
+                        const data = await response.json();
+                        console.log('后端返回的数据:', JSON.stringify(data, null, 2));
+                        
+                        if ((data.code === 200 || data.code === 0) && data.data && data.data.length > 0) {
+                            const validResults = data.data.filter(result => {
+                                const score = result.score || 0;
+                                return score >= 65;
+                            });
+                            
+                            if (validResults.length > 0) {
+                                this.displayMultipleResults(validResults);
+                            } else {
+                                this.showError('未识别到车牌信息');
+                            }
+                        } else {
+                            this.showError('未识别到车牌信息');
+                        }
+                    } catch (error) {
+                        console.error('识别失败:', error);
+                        if (error.name === 'AbortError') {
+                            this.showError('请求超时，请检查网络连接');
+                        } else {
+                            this.showError('识别失败，请检查后端服务是否启动');
+                        }
+                    } finally {
+                        this.isLoading = false;
+                        document.getElementById('recognizeBtn').disabled = false;
+                    }
+                },
+                displayMultipleResults(results) {
+                    this.plateData = results;
+                    this.selectedPlateIndex = 0;
+                    this.showResult = true;
+                    
+                    let html = `
+                        <div style="background: var(--background-light); padding: 10px 15px; border-radius: 6px; margin-bottom: 20px; border-left: 4px solid var(--primary-dark);">
+                            <strong style="color: var(--text-primary);">共识别到 ${results.length} 个车牌，点击查看详情</strong>
+                        </div>
+                    `;
+
+                    results.forEach((result, index) => {
+                        const plateNo = result.recognition?.plateNo || '未知';
+                        const score = result.score?.toFixed(2) || '0';
+
+                        html += `
+                            <div class="result-item plate-item ${index === 0 ? 'active' : ''}" data-index="${index}" @click="showPlateDetail(${index})")">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <div class="result-label">车牌 ${index + 1}</div>
+                                        <div class="result-value plate-no">${plateNo}</div>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div class="result-label">置信度</div>
+                                        <div class="result-value">${score}%</div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                    document.getElementById('plateList').innerHTML = html;
+                    document.getElementById('plateDetail').style.display = 'block';
+
+                    if (results.length > 0) {
+                        this.showPlateDetail(0);
+                    }
+                },
+                showPlateDetail(index) {
+                    const result = this.plateData[index];
+                    if (!result) return;
+
+                    this.selectedPlateIndex = index;
+
+                    document.querySelectorAll('.plate-item').forEach((item, i) => {
+                        item.classList.toggle('active', i === index);
+                    });
+
+                    const plateNo = result.recognition?.plateNo || '未知';
+                    const score = result.score?.toFixed(2) || '0';
+                    const color = result.recognition?.plateColor ? 
+                        this.getPlateColorText(result.recognition.plateColor) : '未知';
+                    const layout = result.recognition?.layout ?
+                        this.getLayoutText(result.recognition.layout) : '未知';
+
+                    const location = result.location;
+                    const leftTop = location?.leftTop || {};
+                    const rightTop = location?.rightTop || {};
+                    const rightBottom = location?.rightBottom || {};
+                    const leftBottom = location?.leftBottom || {};
+
+                    document.getElementById('plateDetail').innerHTML = `
+                        <div style="margin-bottom: 15px;">
+                            <h3 style="color: var(--primary-dark); margin-bottom: 15px;">车牌 ${index + 1} - ${plateNo}</h3>
+                            <div class="info-grid">
+                                <div class="result-item">
+                                    <div class="result-label">置信度</div>
+                                    <div class="result-value">${score}%</div>
+                                </div>
+                                <div class="result-item">
+                                    <div class="result-label">车牌颜色</div>
+                                    <div class="result-value">${color}</div>
+                                </div>
+                                <div class="result-item">
+                                    <div class="result-label">车牌布局</div>
+                                    <div class="result-value">${layout}</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 20px;">
+                            <h4 style="color: var(--text-primary); margin-bottom: 10px;">坐标信息</h4>
+                            <div class="coordinate-grid">
+                                <div class="coordinate-item">
+                                    <div class="label">左上 X</div>
+                                    <div class="value">${leftTop.x?.toFixed(0) || 'N/A'}</div>
+                                </div>
+                                <div class="coordinate-item">
+                                    <div class="label">左上 Y</div>
+                                    <div class="value">${leftTop.y?.toFixed(0) || 'N/A'}</div>
+                                </div>
+                                <div class="coordinate-item">
+                                    <div class="label">右上 X</div>
+                                    <div class="value">${rightTop.x?.toFixed(0) || 'N/A'}</div>
+                                </div>
+                                <div class="coordinate-item">
+                                    <div class="label">右上 Y</div>
+                                    <div class="value">${rightTop.y?.toFixed(0) || 'N/A'}</div>
+                                </div>
+                                <div class="coordinate-item">
+                                    <div class="label">右下 X</div>
+                                    <div class="value">${rightBottom.x?.toFixed(0) || 'N/A'}</div>
+                                </div>
+                                <div class="coordinate-item">
+                                    <div class="label">右下 Y</div>
+                                    <div class="value">${rightBottom.y?.toFixed(0) || 'N/A'}</div>
+                                </div>
+                                <div class="coordinate-item">
+                                    <div class="label">左下 X</div>
+                                    <div class="value">${leftBottom.x?.toFixed(0) || 'N/A'}</div>
+                                </div>
+                                <div class="coordinate-item">
+                                    <div class="label">左下 Y</div>
+                                    <div class="value">${leftBottom.y?.toFixed(0) || 'N/A'}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                },
+                getPlateColorText(color) {
+                    return colorMap[color] || color;
+                },
+                getLayoutText(layout) {
+                    return layoutMap[layout] || layout;
+                },
+                showError(message) {
+                    this.errorMessage = message;
+                    const errorElement = document.getElementById('errorMessage');
+                    errorElement.textContent = message;
+                    errorElement.classList.add('active');
+                },
+                clearMessages() {
+                    this.errorMessage = '';
+                    const errorElement = document.getElementById('errorMessage');
+                    errorElement.classList.remove('active');
+                },
+                debounce(func, wait) {
+                    let timeout;
+                    return function executedFunction(...args) {
+                        const later = () => {
+                            clearTimeout(timeout);
+                            func(...args);
+                        };
+                        clearTimeout(timeout);
+                        timeout = setTimeout(later, wait);
+                    };
+                },
+                handleResize() {
+                    // 处理窗口 resize 事件
+                }
+            },
+            watch: {
+                isLoading(newValue) {
+                    const loadingElement = document.getElementById('loading');
+                    if (newValue) {
+                        loadingElement.classList.add('active');
+                    } else {
+                        loadingElement.classList.remove('active');
+                    }
+                },
+                showPreview(newValue) {
+                    const previewSection = document.getElementById('previewSection');
+                    if (newValue) {
+                        previewSection.classList.add('active');
+                    } else {
+                        previewSection.classList.remove('active');
+                    }
+                },
+                showResult(newValue) {
+                    const resultSection = document.getElementById('resultSection');
+                    if (newValue) {
+                        resultSection.classList.add('active');
+                    } else {
+                        resultSection.classList.remove('active');
+                    }
+                }
+            }
+        }).mount('.container');
+    </script>
+</body>
+</html>

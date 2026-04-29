@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>车牌识别系统 - 测试用例</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: #f5f5f5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 3px solid #667eea;
+    }
+
+    .test-section {
+      margin-bottom: 30px;
+      padding: 20px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      background: #fafafa;
+    }
+
+    .test-section h2 {
+      color: #667eea;
+      margin-bottom: 15px;
+      font-size: 1.3em;
+    }
+
+    .test-case {
+      margin-bottom: 15px;
+      padding: 15px;
+      background: white;
+      border-left: 4px solid #667eea;
+      border-radius: 4px;
+    }
+
+    .test-case h3 {
+      color: #333;
+      margin-bottom: 10px;
+      font-size: 1.1em;
+    }
+
+    .test-info {
+      margin: 8px 0;
+      font-size: 0.9em;
+      color: #666;
+    }
+
+    .test-info strong {
+      color: #333;
+    }
+
+    .test-steps {
+      margin: 10px 0;
+      padding-left: 20px;
+    }
+
+    .test-steps li {
+      margin: 5px 0;
+      color: #555;
+    }
+
+    .expected {
+      background: #d4edda;
+      padding: 10px;
+      border-radius: 4px;
+      margin: 10px 0;
+      color: #155724;
+    }
+
+    .priority {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.8em;
+      font-weight: bold;
+      margin-left: 10px;
+    }
+
+    .priority-high {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .priority-medium {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    .priority-low {
+      background: #d1ecf1;
+      color: #0c5460;
+    }
+
+    .test-status {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.8em;
+      font-weight: bold;
+      margin-left: 10px;
+    }
+
+    .status-pending {
+      background: #e2e3e5;
+      color: #383d41;
+    }
+
+    .status-pass {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .status-fail {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .summary {
+      background: #667eea;
+      color: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 30px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+    }
+
+    .summary-item {
+      text-align: center;
+    }
+
+    .summary-item .number {
+      font-size: 2em;
+      font-weight: bold;
+    }
+
+    .summary-item .label {
+      font-size: 0.9em;
+      opacity: 0.9;
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9em;
+      transition: all 0.3s;
+      margin: 5px;
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5568d3;
+    }
+
+    .btn-success {
+      background: #28a745;
+      color: white;
+    }
+
+    .btn-danger {
+      background: #dc3545;
+      color: white;
+    }
+
+    .test-controls {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+    }
+
+    th, td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    th {
+      background: #667eea;
+      color: white;
+    }
+
+    tr:hover {
+      background: #f5f5f5;
+    }
+
+    .test-tools {
+      margin-top: 30px;
+      padding: 20px;
+      background: #e3f2fd;
+      border-radius: 8px;
+    }
+
+    .tool-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 15px;
+    }
+
+    .tool-item {
+      background: white;
+      padding: 15px;
+      border-radius: 4px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .tool-item h3 {
+      color: #1976d2;
+      margin-bottom: 10px;
+      font-size: 16px;
+    }
+
+    .tool-item p {
+      color: #666;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .tool-item code {
+      background: #f1f1f1;
+      padding: 2px 4px;
+      border-radius: 3px;
+      font-family: 'Courier New', monospace;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>🚗 车牌识别系统 - 测试用例文档</h1>
+
+  <div class="summary">
+    <div class="summary-item">
+      <div class="number">13</div>
+      <div class="label">总测试用例</div>
+    </div>
+    <div class="summary-item">
+      <div class="number">8</div>
+      <div class="label">高优先级</div>
+    </div>
+    <div class="summary-item">
+      <div class="number">3</div>
+      <div class="label">中优先级</div>
+    </div>
+    <div class="summary-item">
+      <div class="number">2</div>
+      <div class="label">低优先级</div>
+    </div>
+  </div>
+
+  <div class="test-controls">
+    <button class="btn-primary" onclick="window.print()">📄 打印测试报告</button>
+    <button class="btn-success" onclick="exportTestCases()">📥 导出测试用例</button>
+  </div>
+
+  <!-- 1. 功能测试 -->
+  <div class="test-section">
+    <h2>1. 功能测试</h2>
+
+    <div class="test-case">
+      <h3>TC-001: 图片上传功能 <span class="priority priority-high">高优先级</span></h3>
+      <div class="test-info"><strong>测试目的：</strong>验证点击上传区域能够触发文件选择对话框</div>
+      <div class="test-info"><strong>前置条件：</strong>页面已加载，上传区域可见</div>
+      <ol class="test-steps">
+        <li>点击上传区域</li>
+        <li>选择 JPG 或 PNG 格式的图片文件</li>
+        <li>观察是否显示图片预览</li>
+      </ol>
+      <div class="expected">✅ 预期结果：文件选择对话框正常打开，选择图片后显示预览，"开始识别"按钮变为可用状态</div>
+    </div>
+
+    <div class="test-case">
+      <h3>TC-002: 拖拽上传功能 <span class="priority priority-high">高优先级</span></h3>
+      <div class="test-info"><strong>测试目的：</strong>验证拖拽文件到上传区域能够正常上传</div>
+      <div class="test-info"><strong>前置条件：</strong>页面已加载，有可拖拽的图片文件</div>
+      <ol class="test-steps">
+        <li>拖拽 JPG 或 PNG 格式的图片到上传区域</li>
+        <li>观察上传区域的状态变化</li>
+        <li>观察是否显示图片预览</li>
+      </ol>
+      <div class="expected">✅ 预期结果：拖拽时上传区域显示拖放状态，释放后显示图片预览，"开始识别"按钮变为可用状态</div>
+    </div>
+
+    <div class="test-case">
+      <h3>TC-003: 文件类型验证 <span class="priority priority-high">高优先级</span></h3>
+      <div class="test-info"><strong>测试目的：</strong>验证系统拒绝非图片文件上传</div>
+      <div class="test-info"><strong>前置条件：</strong>页面已加载</div>
+      <ol class="test-steps">
+        <li>尝试上传非图片文件（如 .txt、.pdf 等）</li>
+        <li>观察系统反应</li>
+      </ol>
+      <div class="expected">✅ 预期结果：系统显示错误提示 "请上传 JPG 或 PNG 格式的图片"，图片预览不显示，"开始识别"按钮保持禁用状态</div>
+    </div>
+
+    <div class="test-case">
+      <h3>TC-004: 文件大小验证 <span class="priority priority-high">高优先级</span></h3>
+      <div class="test-info"><strong>测试目的：</strong>验证系统拒绝过大的图片文件</div>
+      <div class="test-info"><strong>前置条件：</strong>准备一个大于 5MB 的图片文件</div>
+      <ol class="test-steps">
+        <li>尝试上传超过 5MB 的图片文件</li>
+        <li>观察系统反应</li>
+      </ol>
+      <div class="expected">✅ 预期结果：系统显示错误提示 "文件大小不能超过 5MB"，图片预览不显示，"开始识别"按钮保持禁用状态</div>
+    </div>
+
+    <div class="test-case">
+      <h3>TC-005: 车牌识别功能 <span class="priority priority-high">高优先级</span></h3>
+      <div class="test-info"><strong>测试目的：</strong>验证系统能够正确识别车牌信息</div>
+      <div class="test-info"><strong>前置条件：</strong>上传包含车牌的图片</div>
+      <ol class="test-steps">
+        <li>上传包含车牌的图片</li>
+        <li>点击 "开始识别" 按钮</li>
+        <li>观察识别过程和结果</li>
+      </ol>
+      <div class="expected">✅ 预期结果：显示加载动画，识别完成后显示车牌信息，显示置信度、车牌颜色、车牌布局等信息，显示坐标信息</div>
+    </div>
+
+    <div class="test-case">
+      <h3>TC-006: 无车牌识别 <span class="priority priority-high">高优先级</span></h3>
+      <div class="test-info"><strong>测试目的：</strong>验证系统能够正确处理无车牌的情况</div>
+      <div class="test-info"><strong>前置条件：</strong>上传不包含车牌的图片</div>
+      <ol class="test-steps">
+        <li>上传不包含车牌的图片</li>
+        <li>点击 "开始识别" 按钮</li>
+        <li>观察系统反应</li>
+      </ol>
+      <div class="expected">✅ 预期结果：显示加载动画，识别完成后显示 "未识别到车牌信息"</div>
+    </div>
+
+    <div class="test-case">
+      <h3>TC-007: 低置信度过滤 <span class="priority priority-high">高优先级</span></h3>
+      <div class="test-info"><strong>测试目的：</strong>验证系统能够过滤低置信度的识别结果</div>
+      <div class="test-info"><strong>前置条件：</strong>上传车牌清晰度较低的图片</div>
+      <ol class="test-steps">
+        <li>上传车牌清晰度较低的图片</li>
+        <li>点击 "开始识别" 按钮</li>
+        <li>观察系统反应</li>
+      </ol>
+      <div class="expected">✅ 预期结果：显示加载动画，若置信度低于 65%，显示 "未识别到车牌信息"</div>
+    </div>
+
+    <div class="test-case">
+      <h3>TC-008: 多车牌识别 <span class="priority priority-high">高优先级</span></h3>
+      <div class="test-info"><strong>测试目的：</strong>验证系统能够识别多个车牌</div>
+      <div class="test-info"><strong>前置条件：</strong>上传包含多个车牌的图片</div>
+      <ol class="test-steps">
+        <li>上传包含多个车牌的图片</li>
+        <li>点击 "开始识别" 按钮</li>
+        <li>观察识别结果</li>
+        <li>点击不同车牌查看详情</li>
+      </ol>
+      <div class="expected">✅ 预期结果：显示所有识别到的车牌列表，点击车牌可查看详细信息，显示正确的坐标信息</div>
+    </div>
+  </div>
+
+  <!-- 2. 性能测试 -->
+  <div class="test-section">
+    <h2>2. 性能测试</h2>
+
+    <div class="test-case">
+      <h3>TC-009: 页面加载性能 <span class="priority priority-medium">中优先级</span></h3>
+      <div class="test-info"><strong>测试目的：</strong>验证页面加载性能符合要求</div>
+      <ol class="test-steps">
+        <li>打开浏览器开发者工具</li>
+        <li>访问 http://localhost:8080/index.html</li>
+        <li>观察网络加载时间和资源大小</li>
+        <li>查看右上角性能监控信息</li>
+      </ol>
+      <div class="expected">✅ 预期结果：页面加载时间 < 2秒，JS 大小 < 100KB，右上角显示加载时间和 JS 大小</div>
+    </div>
+
+    <div class="test-case">
+      <h3>TC-010: 识别响应时间 <span class="priority priority-medium">中优先级</span></h3>
+      <div class="test-info"><strong>测试目的：</strong>验证识别响应时间符合要求</div>
+      <ol class="test-steps">
+        <li>上传标准大小的车牌图片</li>
+        <li>点击 "开始识别" 按钮</li>
+        <li>计时从点击到显示结果的时间</li>
+      </ol>
+      <div class="expected">✅ 预期结果：识别响应时间 < 5秒，超过 30秒显示超时错误</div>
+    </div>
+  </div>
+
+  <!-- 3. 用户体验测试 -->
+  <div class="test-section">
+    <h2>3. 用户体验测试</h2>
+
+    <div class="test-case">
+      <h3>TC-011: 键盘支持 <span class="priority priority-low">低优先级</span></h3>
+      <div class="test-info"><strong>测试目的：</strong>验证系统支持键盘操作</div>
+      <ol class="test-steps">
+        <li>Tab 键导航到上传区域</li>
+        <li>按 Enter 或 Space 键</li>
+        <li>观察是否打开文件选择对话框</li>
+      </ol>
+      <div class="expected">✅ 预期结果：上传区域可通过 Tab 键聚焦，按 Enter 或 Space 键打开文件选择</div>
+    </div>
+
+    <div class="test-case">
+      <h3>TC-012: 错误处理 <span class="priority priority-medium">中优先级</span></h3>
+      <div class="test-info"><strong>测试目的：</strong>验证系统能够正确处理错误情况</div>
+      <ol class="test-steps">
+        <li>模拟网络错误（断开网络连接）</li>
+        <li>点击 "开始识别" 按钮</li>
+        <li>观察错误提示</li>
+      </ol>
+      <div class="expected">✅ 预期结果：显示网络错误提示，错误提示包含友好的错误信息</div>
+    </div>
+
+    <div class="test-case">
+      <h3>TC-013: 响应式布局 <span class="priority priority-low">低优先级</span></h3>
+      <div class="test-info"><strong>测试目的：</strong>验证系统在不同设备上的显示效果</div>
+      <ol class="test-steps">
+        <li>调整浏览器窗口大小</li>
+        <li>观察页面布局变化</li>
+        <li>在不同设备尺寸下测试</li>
+      </ol>
+      <div class="expected">✅ 预期结果：页面布局适应不同屏幕尺寸，两栏布局在小屏幕上自动调整，字体大小响应式变化</div>
+    </div>
+  </div>
+
+  <!-- 4. 测试工具和方法 -->
+  <div class="test-tools">
+    <h2>测试工具和方法</h2>
+    <div class="tool-list">
+      <div class="tool-item">
+        <h3>浏览器开发者工具</h3>
+        <p>使用 Chrome DevTools 进行性能分析和网络监控</p>
+        <p>快捷键: <code>F12</code> 或 <code>Ctrl+Shift+I</code></p>
+      </div>
+      <div class="tool-item">
+        <h3>模拟网络条件</h3>
+        <p>在 Network 标签页中设置不同的网络条件</p>
+        <p>测试不同网络速度下的性能表现</p>
+      </div>
+      <div class="tool-item">
+        <h3>自动化测试</h3>
+        <p>可使用 Puppeteer 或 Cypress 进行自动化测试</p>
+        <p>编写脚本测试核心功能流程</p>
+      </div>
+      <div class="tool-item">
+        <h3>性能测试工具</h3>
+        <p>使用 Lighthouse 分析页面性能</p>
+        <p>访问: <code>chrome://inspect/#devices</code></p>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align: center; margin-top: 30px; padding: 20px; background: #f5f5f5; border-radius: 8px;">
+    <p style="color: #666; font-size: 0.9em;">
+      📋 测试用例总数：13 |
+      高优先级：8 |
+      中优先级：3 |
+      低优先级：2
+    </p>
+    <p style="color: #999; font-size: 0.8em; margin-top: 10px;">
+      生成时间：<span id="genTime"></span>
+    </p>
+  </div>
+</div>
+
+<script>
+  // 显示生成时间
+  document.getElementById('genTime').textContent = new Date().toLocaleString('zh-CN');
+
+  // 导出测试用例
+  function exportTestCases() {
+    const testCases = [];
+    document.querySelectorAll('.test-case').forEach((tc, index) => {
+      const title = tc.querySelector('h3').textContent;
+      const purpose = tc.querySelector('.test-info strong')?.textContent || '';
+      const steps = Array.from(tc.querySelectorAll('.test-steps li')).map(li => li.textContent);
+      const expected = tc.querySelector('.expected')?.textContent || '';
+
+      testCases.push({
+        id: `TC-${String(index + 1).padStart(3, '0')}`,
+        title: title.split(' <')[0],
+        purpose: purpose.replace('测试目的：', ''),
+        steps: steps,
+        expected: expected.replace('✅ 预期结果：', '')
+      });
+    });
+
+    const blob = new Blob([JSON.stringify(testCases, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'license-plate-test-cases.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+</script>
+</body>
+</html>
